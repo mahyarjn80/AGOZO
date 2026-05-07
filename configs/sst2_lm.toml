@@ -1,0 +1,43 @@
+max_steps = 8000
+eval_steps = 50
+seed = 42
+
+[model]
+name = "facebook/opt-125m"
+peft = "full"       # "full" | "lora" | "prefix"
+dtype = "float16"   # "float32" | "float16" | "bfloat16"
+lora_r = 8
+lora_alpha = 16
+num_prefix = 10
+
+[data]
+task = "sst2"       # "sst2" | "rte" | "cb" | "boolq" | "wic"
+num_train = 64
+num_dev = 32
+max_length = 512
+batch_size = 16
+seed = 42
+
+[optimizer]
+type = "mezo"           # "adamw" | "mezo" | "lowdim" | "agzo"
+lr = 1e-7
+weight_decay = 0.0
+zo_eps = 1e-3
+# ── LowDim / AGZO (ignored for adamw / mezo) ─────────────────────────────────
+step_interval = 100     # steps between basis resamples
+rank_r = 64            # For lowdim optimizer
+multiple_sample = true  # true → one-sided N-sample estimator; false → antithetic ±
+num_samples = 4         # samples used when multiple_sample = true
+zo_optimizer = "muon"   # "sgd" | "muon" | "muon_svd"
+# ── AGZO-only ─────────────────────────────────────────────────────────────────
+agzo_power_iter_steps    = 20    # block power iteration steps for activation subspace
+agzo_activation_rank     = 16   # basis rank for activation-guided (targeted) layers
+agzo_haar_rank           = 8   # basis rank for Haar-random (non-targeted) layers
+agzo_activation_interval = 10  # steps between activation basis refreshes
+agzo_haar_interval       = 100  # steps between Haar basis resamples
+agzo_debug = false              # verbose debug
+agzo_lozo_nontargeted = false
+antithetic_multi=false
+# ── Alignment diagnostics ─────────────────────────────────────────────────────
+agzo_alignment_log      = false  # set true to log ||G@A||^2/||G||^2 to wandb
+agzo_alignment_interval = 20    # steps between alignment metric logs
